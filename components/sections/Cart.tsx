@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { FaMinus, FaPlus, FaTrash } from 'react-icons/fa';
 import { IoClose } from 'react-icons/io5';
 
-interface CartProduct{
+export interface CartProduct{
     imgSrc: string;
     title: string;
     price: number;
@@ -81,6 +81,26 @@ const Cart = () => {
         }
     }, [cartItems])
 
+    const handleCheckout = async () => {
+        try {
+          const response = await fetch('/api/checkout', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ products: cartItems }),
+          });
+      
+          const { url } = await response.json();
+          if (url) {
+            window.location.href = url; // Redirect to Stripe Checkout page
+          }
+        } catch (error) {
+          console.error('Error processing checkout:', error);
+          toast.error('Checkout failed. Please try again.');
+        }
+    };
+
     if(!isOpen) return null;
   return (
     <div className='fixed h-screen w-screen top-0 left-0 flex items-center justify-center z-50 bg-stone-950/75'>
@@ -107,7 +127,7 @@ const Cart = () => {
                 </div>
                 <div className='w-full md:w-52 flex flex-row md:flex-col items-center justify-between border-t-2 md:border-t-0 md:border-l-2 border-slate-200 py-6 md:py-0 md:px-8'>
                     <p className='text-lg font-semibold text-slate-300'>Total: ${total.toFixed(2)}</p>
-                    <div className='w-36 flex flex-col items-center py-3 rounded-xl font-semibold bg-gradient-to-br from-rose-400 to-fuchsia-700'>
+                    <div onClick={handleCheckout} className='w-36 flex flex-col items-center py-3 rounded-xl font-semibold bg-gradient-to-br from-rose-400 to-fuchsia-700 cursor-pointer'>
                         Pay
                     </div>
                 </div>
